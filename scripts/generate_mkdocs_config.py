@@ -15,7 +15,7 @@ OUTPUT_PATH = ROOT / "mkdocs.yml"
 SECTION_LABELS = {
     "pages": "全部文档",
     "ai": "AI 手册",
-    "admin-uniapp": "Admin Uniapp",
+    "admin-uniapp": "Uniapp 前端",
     "bpm": "工作流",
     "changelog": "更新日志",
     "crm": "CRM",
@@ -71,15 +71,20 @@ def render_nav(node: dict, level: int = 0) -> list[str]:
 
         nested = child.copy()
         page = nested.pop("__page__", None)
-        section_label = label_for_segment(name)
+        fallback_label = label_for_segment(name)
+        page_title = page["title"] if page else None
         indent = "  " * level
         if page and not nested:
-            lines.append(f'{indent}- "{section_label}": {page["path"]}')
+            lines.append(f'{indent}- "{page_title}": {page["path"]}')
             continue
+
+        section_label = fallback_label
+        if page_title and name not in SECTION_LABELS:
+            section_label = page_title
 
         lines.append(f'{indent}- "{section_label}":')
         if page:
-            lines.append(f'{"  " * (level + 1)}- "概览": {page["path"]}')
+            lines.append(f'{"  " * (level + 1)}- "{page_title}": {page["path"]}')
         lines.extend(render_nav(nested, level + 1))
     return lines
 
